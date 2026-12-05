@@ -7,18 +7,18 @@ export function CrewStage() {
   const [active, setActive] = useState(0);
   const m = crewModules[active]!;
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_minmax(0,22rem)]">
-      <div className="grid grid-cols-3 gap-2">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-3 gap-3">
         {crewModules.map((mod, i) => (
           <motion.button
             key={mod.code}
             onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)}
             initial={{ opacity: 0, y: 20, rotateX: -40 }} animate={{ opacity: 1, y: 0, rotateX: 0 }}
             transition={{ delay: i * 0.05, type: "spring", stiffness: 200, damping: 20 }}
-            className={`group relative overflow-hidden rounded-lg border p-3 text-left transition-colors ${i === active ? "border-ember bg-accent" : "border-border bg-card/60 hover:border-ember/50"}`}
+            className={`group relative overflow-hidden rounded-lg border p-4 text-left transition-colors ${i === active ? "border-ember bg-accent" : "border-border bg-card/60 hover:border-ember/50"}`}
           >
             <div className="font-display text-xl font-bold tracking-tight">{mod.code}</div>
-            <div className="truncate text-xs text-muted-foreground">{mod.persona} · {mod.role}</div>
+            <div className="truncate text-xs text-muted-foreground">{mod.persona}</div>
             {i === active && <motion.div layoutId="crew-glow" className="absolute inset-x-0 bottom-0 h-0.5 bg-ember" />}
           </motion.button>
         ))}
@@ -49,13 +49,13 @@ export function EdgesStage() {
   const [tick, setTick] = useState(0);
   useEffect(() => { const t = setInterval(() => setTick((x) => x + 1), 1200); return () => clearInterval(t); }, []);
   return (
-    <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
       {edgeStations.map((s, i) => {
         const oee = Math.max(50, Math.min(99, s.oee + Math.round(Math.sin(tick + i) * 3)));
         const warn = oee < 75;
         return (
           <motion.div key={s.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.06 }}
-            className="relative overflow-hidden rounded-lg border border-border bg-card/60 p-3">
+            className="relative overflow-hidden rounded-lg border border-border bg-card/60 p-4">
             <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground">
               <span>{s.id}</span>
               <span className={`flex items-center gap-1 ${warn ? "text-ember" : "text-signal"}`}>

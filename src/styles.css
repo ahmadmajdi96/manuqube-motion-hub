@@ -74,8 +74,8 @@
   --color-ember-glow: var(--ember-glow);
   --color-steel: var(--steel);
   --color-signal: var(--signal);
-  --font-display: "Syne", sans-serif;
-  --font-sans: "Manrope", sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Inter Tight", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 }
 

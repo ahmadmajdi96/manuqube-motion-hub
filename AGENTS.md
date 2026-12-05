@@ -30,4 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Entry page UI lives in src/components/entry/; animations use framer-motion — one motion library keeps easing consistent.
-- Dark-only ember (orange) theme set via tokens in src/styles.css and `dark` class on <html> — matches the ManuQube logo.
+- Dark-only ember (orange) theme set directly in :root tokens of src/styles.css; the entry page sits after login, so it has no sign-in form — matches the ManuQube logo.

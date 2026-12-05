@@ -6,7 +6,7 @@ import logo from "@/assets/manuqube_logo.png.asset.json";
 import { ParticleField } from "@/components/entry/ParticleField";
 import { BootSequence } from "@/components/entry/BootSequence";
 import { CopilotStage, CrewStage, EdgesStage, products } from "@/components/entry/ProductStages";
-import { AccessPanel } from "@/components/entry/AccessPanel";
+import { LaunchPanel } from "@/components/entry/LaunchPanel";
 import { CommandPalette } from "@/components/entry/CommandPalette";
 import type { ProductId } from "@/components/entry/data";
 
@@ -46,9 +46,8 @@ function Index() {
       <ParticleField />
       <div className="pointer-events-none absolute -top-40 left-1/2 h-[50rem] w-[70rem] -translate-x-1/2 rounded-full opacity-60" style={{ background: "radial-gradient(ellipse, color-mix(in oklab, var(--ember) 28%, transparent), transparent 60%)" }} />
       <div className="pointer-events-none absolute inset-0 grain opacity-[0.06] mix-blend-overlay" />
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] bg-size-[64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
 
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col px-6">
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-[96rem] flex-col px-6 lg:px-12">
         {/* top bar */}
         <header className="flex items-center justify-between py-5">
           <div className="flex items-center gap-3">
@@ -65,11 +64,11 @@ function Index() {
         </header>
 
         {/* hero */}
-        <section className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <section className="grid flex-1 items-center gap-10 py-8 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-16">
           <div>
             <motion.div initial={{ opacity: 0 }} animate={booted ? { opacity: 1 } : {}} transition={{ delay: 0.2 }}
               className="font-mono text-xs uppercase tracking-[0.4em] text-ember">Manufacturing operating platform</motion.div>
-            <h1 className="mt-4 font-display text-6xl font-extrabold leading-[0.9] tracking-tighter md:text-8xl">
+            <h1 className="mt-4 font-display text-6xl font-bold leading-[0.92] tracking-tight md:text-8xl">
               {["One plant.", "One mind."].map((w, i) => (
                 <span key={w} className="block overflow-hidden">
                   <motion.span className={`block ${i === 1 ? "text-ember-gradient" : ""}`}
@@ -79,7 +78,7 @@ function Index() {
             </h1>
 
             {/* product selector */}
-            <div className="mt-10 grid grid-cols-3 gap-3" role="tablist" aria-label="Products">
+            <div className="mt-12 grid grid-cols-3 gap-4" role="tablist" aria-label="Products">
               {products.map((p, i) => {
                 const on = product === p.id;
                 return (
@@ -102,7 +101,7 @@ function Index() {
 
             {/* stage */}
             <AnimatePresence mode="wait">
-              <motion.div key={product} className="mt-6"
+              <motion.div key={product} className="mt-8"
                 initial={{ opacity: 0, y: 16, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -10, filter: "blur(8px)" }} transition={{ duration: 0.4 }}>
                 <p className="mb-4 max-w-xl text-sm text-muted-foreground">{products.find((p) => p.id === product)!.blurb}</p>
                 {product === "crew" && <CrewStage />}
@@ -117,7 +116,7 @@ function Index() {
               <div className="h-full w-full animate-orbit rounded-full border border-dashed border-ember/30" />
               <div className="absolute inset-12 animate-orbit-rev rounded-full border border-border" />
             </div>
-            <AccessPanel product={product} />
+            <LaunchPanel product={product} />
           </motion.div>
         </section>
 
