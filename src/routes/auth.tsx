@@ -1,11 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Bot, Cpu, Moon, Radio, Sun } from "lucide-react";
 import logo from "@/assets/manuqube_logo.png.asset.json";
 import { ParticleField } from "@/components/entry/ParticleField";
 import { LoginPanel } from "@/components/auth/LoginPanel";
 import { supabase } from "@/integrations/supabase/client";
+import { useColorMode } from "@/hooks/useColorMode";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -29,19 +30,13 @@ const capabilities = [
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [light, setLight] = useState(false);
+  const { light, toggleColorMode } = useColorMode();
 
   useEffect(() => {
-    setLight(localStorage.getItem("mq-theme") === "light");
     void supabase.auth.getUser().then(({ data }) => {
       if (data.user) void navigate({ to: "/", replace: true });
     });
   }, [navigate]);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("light", light);
-    localStorage.setItem("mq-theme", light ? "light" : "dark");
-  }, [light]);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
@@ -55,7 +50,7 @@ function AuthPage() {
             <img src={logo.url} alt="" className="h-10 w-10" />
             <span className="font-display text-lg font-extrabold tracking-tight">MANUQUBE</span>
           </div>
-          <button onClick={() => setLight((value) => !value)} aria-label={light ? "Switch to dark mode" : "Switch to light mode"} className="grid h-9 w-9 place-items-center rounded-lg border border-border text-muted-foreground hover:border-ember hover:text-foreground">
+          <button onClick={toggleColorMode} aria-label={light ? "Switch to dark mode" : "Switch to light mode"} className="grid h-9 w-9 place-items-center rounded-lg border border-border text-muted-foreground hover:border-ember hover:text-foreground">
             {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
         </header>

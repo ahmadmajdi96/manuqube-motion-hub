@@ -10,6 +10,7 @@ import { CopilotStage, CrewStage, EdgesStage, products } from "@/components/entr
 import { LaunchPanel } from "@/components/entry/LaunchPanel";
 import { CommandPalette } from "@/components/entry/CommandPalette";
 import type { ProductId } from "@/components/entry/data";
+import { useColorMode } from "@/hooks/useColorMode";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -40,9 +41,7 @@ function Index() {
   const [product, setProduct] = useState<ProductId>("crew");
   const [palette, setPalette] = useState(false);
   const [crewIndex, setCrewIndex] = useState(0);
-  const [light, setLight] = useState(false);
-  useEffect(() => { setLight(localStorage.getItem("mq-theme") === "light"); }, []);
-  useEffect(() => { document.documentElement.classList.toggle("light", light); localStorage.setItem("mq-theme", light ? "light" : "dark"); }, [light]);
+  const { light, toggleColorMode } = useColorMode();
   const done = useCallback(() => setBooted(true), []);
   const signOut = async () => {
     await queryClient.cancelQueries();
@@ -80,7 +79,7 @@ function Index() {
             <span className="hidden items-center gap-2 sm:flex"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-signal" />All systems nominal</span>
             <span className="hidden md:inline"><Clock /></span>
             <button onClick={signOut} className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 hover:border-ember hover:text-foreground"><LogOut className="h-3 w-3" />Sign out</button>
-            <button onClick={() => setLight((v) => !v)} aria-label={light ? "Switch to dark mode" : "Switch to light mode"} className="grid h-8 w-8 place-items-center rounded-lg border border-border hover:border-ember hover:text-foreground">
+            <button onClick={toggleColorMode} aria-label={light ? "Switch to dark mode" : "Switch to light mode"} className="grid h-8 w-8 place-items-center rounded-lg border border-border hover:border-ember hover:text-foreground">
               {light ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
             </button>
             <button onClick={() => setPalette(true)} className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 hover:border-ember hover:text-foreground">

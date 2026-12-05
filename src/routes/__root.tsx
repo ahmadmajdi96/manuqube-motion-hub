@@ -111,6 +111,11 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: 'try{if(localStorage.getItem("mq-theme")==="light"){document.documentElement.classList.add("light")}}catch{}',
+          }}
+        />
         <HeadContent />
       </head>
       <body>

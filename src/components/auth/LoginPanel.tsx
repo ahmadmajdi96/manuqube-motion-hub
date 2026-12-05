@@ -1,14 +1,12 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Eye, EyeOff, Factory, Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { plants } from "@/components/entry/data";
 
 /** The original ManuQube access console, now connected to real account sign-in. */
 export function LoginPanel() {
   const navigate = useNavigate();
-  const [plant, setPlant] = useState(plants[0]!);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -39,7 +37,6 @@ export function LoginPanel() {
       return;
     }
 
-    sessionStorage.setItem("mq-plant", plant);
     await navigate({ to: "/", replace: true });
   };
 
@@ -57,12 +54,6 @@ export function LoginPanel() {
         <p className="mt-2 text-sm text-muted-foreground">Sign in to enter your manufacturing platform.</p>
 
         <motion.form onSubmit={submit} className="mt-7 space-y-4" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <label className="block">
-            <span className="mb-1.5 flex items-center gap-1 text-xs text-muted-foreground"><Factory className="h-3 w-3" />Plant</span>
-            <select value={plant} onChange={(event) => setPlant(event.target.value)} className="w-full rounded-lg border border-input bg-background/60 px-3 py-3 text-sm outline-hidden focus:border-ember">
-              {plants.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </label>
           <label className="block">
             <span className="mb-1.5 block text-xs text-muted-foreground">Work email</span>
             <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" className="w-full rounded-lg border border-input bg-background/60 px-3 py-3 text-sm outline-hidden focus:border-ember" />
