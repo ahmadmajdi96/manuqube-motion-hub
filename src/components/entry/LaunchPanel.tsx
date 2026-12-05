@@ -1,14 +1,31 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Factory, Loader2, Rocket } from "lucide-react";
 import { copilotUrl, crewModules, edgesUrl, moduleUrl, plants, type ProductId } from "./data";
+import { supabase } from "@/integrations/supabase/client";
 
 const names: Record<ProductId, string> = { crew: "Crew", edges: "Edges", copilot: "Copilot" };
 
 /** Post-login launcher: shows the signed-in user, lets them pick a plant and launch the selected product. */
 export function LaunchPanel({ product, crewIndex }: { product: ProductId; crewIndex: number }) {
   const [plant, setPlant] = useState(plants[0]!);
+  const [displayName, setDisplayName] = useState("Operator");
   const [launching, setLaunching] = useState(false);
+
+  useEffect(() => {
+    const savedPlant = sessionStorage.getItem("mq-plant");
+    if (savedPlant && plants.includes(savedPlant)) setPlant(savedPlant);
+
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("id", data.user.id)
+        .single();
+      if (profile?.display_name) setDisplayName(profile.display_name);
+    });
+  }, []);
   const mod = crewModules[crewIndex]!;
   const label = product === "crew" ? mod.code : names[product];
   const url = product === "crew" ? moduleUrl(mod.code) : product === "edges" ? edgesUrl : copilotUrl();
@@ -18,10 +35,10 @@ export function LaunchPanel({ product, crewIndex }: { product: ProductId; crewIn
       <div className="pointer-events-none absolute inset-0 overflow-hidden"><div className="absolute inset-y-0 w-1/3 animate-sweep bg-linear-to-r from-transparent via-ember/10 to-transparent" /></div>
       <div className="relative">
         <div className="flex items-center gap-3">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary font-display font-bold text-primary-foreground">AS</div>
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary font-display font-bold text-primary-foreground">{displayName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</div>
           <div className="min-w-0">
             <div className="text-xs text-muted-foreground">Welcome back</div>
-            <div className="truncate font-display text-lg font-semibold">Ahmad Salameh</div>
+            <div className="truncate font-display text-lg font-semibold">{displayName}</div>
           </div>
           <span className="ml-auto flex items-center gap-1 font-mono text-[10px] text-signal"><span className="h-1.5 w-1.5 rounded-full bg-signal" />Signed in</span>
         </div>

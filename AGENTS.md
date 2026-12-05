@@ -29,5 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
+- Authentication uses Lovable Cloud email/password: public `/auth`, integration-managed `_authenticated` gate at `/`, and own-profile rows in `public.profiles`; public signup is disabled because accounts are owner-created.
 - Entry page UI lives in src/components/entry/; animations use framer-motion — one motion library keeps easing consistent.
 - Dark-only ember (orange) theme set directly in :root tokens of src/styles.css; light mode = `.light` class on <html>, saved in localStorage "mq-theme"; product URLs built from ROOT_DOMAIN in src/components/entry/data.ts; the entry page sits after login, so it has no sign-in form — matches the ManuQube logo.

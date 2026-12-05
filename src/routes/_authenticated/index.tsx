@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
-import { Command, Moon, Sun } from "lucide-react";
+import { Command, LogOut, Moon, Sun } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/manuqube_logo.png.asset.json";
 import { ParticleField } from "@/components/entry/ParticleField";
 import { BootSequence } from "@/components/entry/BootSequence";
@@ -10,8 +11,17 @@ import { LaunchPanel } from "@/components/entry/LaunchPanel";
 import { CommandPalette } from "@/components/entry/CommandPalette";
 import type { ProductId } from "@/components/entry/data";
 
-export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "ManuQube — Enter the platform" }, { name: "description", content: "Enter ManuQube Crew, Edges and Copilot." }] }),
+export const Route = createFileRoute("/_authenticated/")({
+  head: () => ({
+    meta: [
+      { title: "ManuQube — Enter the platform" },
+      { name: "description", content: "Enter ManuQube Crew, Edges and Copilot." },
+      { property: "og:title", content: "ManuQube — Enter the platform" },
+      { property: "og:description", content: "Launch Crew modules, production-floor Edge applications and ManuQube Copilot." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
@@ -24,6 +34,8 @@ function Clock() {
 }
 
 function Index() {
+  const navigate = useNavigate();
+  const { queryClient } = Route.useRouteContext();
   const [booted, setBooted] = useState(false);
   const [product, setProduct] = useState<ProductId>("crew");
   const [palette, setPalette] = useState(false);
@@ -32,6 +44,12 @@ function Index() {
   useEffect(() => { setLight(localStorage.getItem("mq-theme") === "light"); }, []);
   useEffect(() => { document.documentElement.classList.toggle("light", light); localStorage.setItem("mq-theme", light ? "light" : "dark"); }, [light]);
   const done = useCallback(() => setBooted(true), []);
+  const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  };
   const mx = useMotionValue(0), my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 60, damping: 20 }), sy = useSpring(my, { stiffness: 60, damping: 20 });
   const rotY = useTransform(sx, [-1, 1], [-8, 8]), rotX = useTransform(sy, [-1, 1], [6, -6]);
@@ -61,6 +79,7 @@ function Index() {
           <div className="flex items-center gap-4 font-mono text-xs text-muted-foreground">
             <span className="hidden items-center gap-2 sm:flex"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-signal" />All systems nominal</span>
             <span className="hidden md:inline"><Clock /></span>
+            <button onClick={signOut} className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 hover:border-ember hover:text-foreground"><LogOut className="h-3 w-3" />Sign out</button>
             <button onClick={() => setLight((v) => !v)} aria-label={light ? "Switch to dark mode" : "Switch to light mode"} className="grid h-8 w-8 place-items-center rounded-lg border border-border hover:border-ember hover:text-foreground">
               {light ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
             </button>

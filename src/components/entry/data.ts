@@ -33,7 +33,7 @@ export const plants = ["Riyadh — Plant 01", "Dammam — Plant 02", "Jeddah —
 /** Root domain every product lives under, e.g. oms.manuqube.com. */
 export const ROOT_DOMAIN = "manuqube.com";
 export const moduleUrl = (code: string) => `https://${code.toLowerCase()}.${ROOT_DOMAIN}`;
-export const edgesUrl = `https://edges.${ROOT_DOMAIN}`;
+export const edgesUrl = `https://edge.${ROOT_DOMAIN}`;
 /** Copilot opens a new chat and submits `q` as the first message. */
 export const copilotUrl = (text?: string) =>
   `https://copilot.${ROOT_DOMAIN}/app` + (text ? `?new=1&q=${encodeURIComponent(text)}` : "");
