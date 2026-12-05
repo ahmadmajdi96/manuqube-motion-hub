@@ -1,15 +1,18 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { ArrowRight, Factory, Loader2, Rocket } from "lucide-react";
-import { plants, type ProductId } from "./data";
+import { copilotUrl, crewModules, edgesUrl, moduleUrl, plants, type ProductId } from "./data";
 
 const names: Record<ProductId, string> = { crew: "Crew", edges: "Edges", copilot: "Copilot" };
 
 /** Post-login launcher: shows the signed-in user, lets them pick a plant and launch the selected product. */
-export function LaunchPanel({ product }: { product: ProductId }) {
+export function LaunchPanel({ product, crewIndex }: { product: ProductId; crewIndex: number }) {
   const [plant, setPlant] = useState(plants[0]!);
   const [launching, setLaunching] = useState(false);
-  const launch = () => { setLaunching(true); setTimeout(() => setLaunching(false), 1800); };
+  const mod = crewModules[crewIndex]!;
+  const label = product === "crew" ? mod.code : names[product];
+  const url = product === "crew" ? moduleUrl(mod.code) : product === "edges" ? edgesUrl : copilotUrl();
+  const launch = () => { setLaunching(true); setTimeout(() => { window.location.href = url; }, 700); };
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border bg-card/70 p-7 backdrop-blur-xl">
       <div className="pointer-events-none absolute inset-0 overflow-hidden"><div className="absolute inset-y-0 w-1/3 animate-sweep bg-linear-to-r from-transparent via-ember/10 to-transparent" /></div>
@@ -40,13 +43,13 @@ export function LaunchPanel({ product }: { product: ProductId }) {
           className="group mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_10px_40px_-10px_var(--ember)] transition-transform hover:scale-[1.01] disabled:opacity-80">
           <AnimatePresence mode="wait">
             {launching ? (
-              <motion.span key="l" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Launching {names[product]}</motion.span>
+              <motion.span key="l" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Launching {label}</motion.span>
             ) : (
-              <motion.span key="i" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2"><Rocket className="h-4 w-4" />Launch {names[product]}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></motion.span>
+              <motion.span key="i" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2"><Rocket className="h-4 w-4" />Launch {label}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></motion.span>
             )}
           </AnimatePresence>
         </button>
-        <p className="mt-3 text-center text-xs text-muted-foreground">{plant}</p>
+        <p className="mt-3 truncate text-center font-mono text-xs text-muted-foreground">{url.replace("https://", "")}</p>
       </div>
     </div>
   );

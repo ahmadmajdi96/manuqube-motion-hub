@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
-import { Command } from "lucide-react";
+import { Command, Moon, Sun } from "lucide-react";
 import logo from "@/assets/manuqube_logo.png.asset.json";
 import { ParticleField } from "@/components/entry/ParticleField";
 import { BootSequence } from "@/components/entry/BootSequence";
@@ -27,6 +27,10 @@ function Index() {
   const [booted, setBooted] = useState(false);
   const [product, setProduct] = useState<ProductId>("crew");
   const [palette, setPalette] = useState(false);
+  const [crewIndex, setCrewIndex] = useState(0);
+  const [light, setLight] = useState(false);
+  useEffect(() => { setLight(localStorage.getItem("mq-theme") === "light"); }, []);
+  useEffect(() => { document.documentElement.classList.toggle("light", light); localStorage.setItem("mq-theme", light ? "light" : "dark"); }, [light]);
   const done = useCallback(() => setBooted(true), []);
   const mx = useMotionValue(0), my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 60, damping: 20 }), sy = useSpring(my, { stiffness: 60, damping: 20 });
@@ -57,6 +61,9 @@ function Index() {
           <div className="flex items-center gap-4 font-mono text-xs text-muted-foreground">
             <span className="hidden items-center gap-2 sm:flex"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-signal" />All systems nominal</span>
             <span className="hidden md:inline"><Clock /></span>
+            <button onClick={() => setLight((v) => !v)} aria-label={light ? "Switch to dark mode" : "Switch to light mode"} className="grid h-8 w-8 place-items-center rounded-lg border border-border hover:border-ember hover:text-foreground">
+              {light ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            </button>
             <button onClick={() => setPalette(true)} className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 hover:border-ember hover:text-foreground">
               <Command className="h-3 w-3" />K<span className="hidden sm:inline">· Jump</span>
             </button>
@@ -104,7 +111,7 @@ function Index() {
               <motion.div key={product} className="mt-8"
                 initial={{ opacity: 0, y: 16, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -10, filter: "blur(8px)" }} transition={{ duration: 0.4 }}>
                 <p className="mb-4 max-w-xl text-sm text-muted-foreground">{products.find((p) => p.id === product)!.blurb}</p>
-                {product === "crew" && <CrewStage />}
+                {product === "crew" && <CrewStage active={crewIndex} onSelect={setCrewIndex} />}
                 {product === "edges" && <EdgesStage />}
                 {product === "copilot" && <CopilotStage />}
               </motion.div>
@@ -116,7 +123,7 @@ function Index() {
               <div className="h-full w-full animate-orbit rounded-full border border-dashed border-ember/30" />
               <div className="absolute inset-12 animate-orbit-rev rounded-full border border-border" />
             </div>
-            <LaunchPanel product={product} />
+            <LaunchPanel product={product} crewIndex={crewIndex} />
           </motion.div>
         </section>
 

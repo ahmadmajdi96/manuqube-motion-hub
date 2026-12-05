@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { ArrowUp, Bot, Cpu, Radio } from "lucide-react";
-import { copilotPrompts, crewModules, edgeStations, type ProductId } from "./data";
+import { copilotPrompts, copilotUrl, crewModules, edgeStations, type ProductId } from "./data";
 
-export function CrewStage() {
-  const [active, setActive] = useState(0);
+export function CrewStage({ active, onSelect }: { active: number; onSelect: (i: number) => void }) {
+  const setActive = onSelect;
   const m = crewModules[active]!;
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -12,7 +12,7 @@ export function CrewStage() {
         {crewModules.map((mod, i) => (
           <motion.button
             key={mod.code}
-            onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)}
+            aria-pressed={i === active} onClick={() => setActive(i)}
             initial={{ opacity: 0, y: 20, rotateX: -40 }} animate={{ opacity: 1, y: 0, rotateX: 0 }}
             transition={{ delay: i * 0.05, type: "spring", stiffness: 200, damping: 20 }}
             className={`group relative overflow-hidden rounded-lg border p-4 text-left transition-colors ${i === active ? "border-ember bg-accent" : "border-border bg-card/60 hover:border-ember/50"}`}
@@ -82,7 +82,6 @@ export function EdgesStage() {
 export function CopilotStage() {
   const [q, setQ] = useState("");
   const [typed, setTyped] = useState("");
-  const [answer, setAnswer] = useState<string | null>(null);
   const [pi, setPi] = useState(0);
   useEffect(() => {
     if (q) return;
@@ -93,8 +92,7 @@ export function CopilotStage() {
   }, [typed, pi, q]);
   const ask = (text: string) => {
     if (!text.trim()) return;
-    setAnswer(`Queued for Copilot: “${text.trim()}”. Sign in to the platform and Copilot will answer with live data from Crew and Edges.`);
-    setQ("");
+    window.location.href = copilotUrl(text.trim());
   };
   return (
     <div className="space-y-3">
@@ -113,11 +111,6 @@ export function CopilotStage() {
           <button key={p} onClick={() => ask(p)} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:border-ember hover:text-foreground">{p}</button>
         ))}
       </div>
-      <AnimatePresence>
-        {answer && (
-          <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-lg bg-accent/60 p-3 text-sm">{answer}</motion.p>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
