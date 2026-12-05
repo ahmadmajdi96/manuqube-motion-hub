@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Entry page UI lives in src/components/entry/; animations use framer-motion — one motion library keeps easing consistent.
+- Dark-only ember (orange) theme set via tokens in src/styles.css and `dark` class on <html> — matches the ManuQube logo.
